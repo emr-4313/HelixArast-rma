@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helix Araştırma Kuruluşu // REV-05</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bp: {
+                            bg: '#09090b',
+                            panel: '#111114',
+                            line: '#27272a',
+                            muted: '#a1a1aa',
+                            text: '#e4e4e7',
+                            cyan: '#f4f4f5',
+                            amber: '#d4d4d8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Mat siyah-beyaz teknik çizim ızgarası */
+        .bp-grid {
+            background-color: #09090b;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+            background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+        }
+
+        /* Keskin köşe standardı */
+        * {
+            border-radius: 0px !important;
+        }
+
+        /* Canlı 12 sütunlu mizanpaj ızgarası */
+        #grid-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+            display: none;
+        }
+        #grid-overlay.active {
+            display: block;
+        }
+        .grid-overlay-inner {
+            max-width: 80rem;
+            height: 100%;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+        .grid-overlay-col {
+            background: rgba(255, 255, 255, 0.035);
+            border-left: 1px dashed rgba(255, 255, 255, 0.24);
+            border-right: 1px dashed rgba(255, 255, 255, 0.24);
+        }
+
+        /* Range slider monokrom endüstriyel stil */
+        input[type="range"].bp-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 2px;
+            background: #3f3f46;
+            outline: none;
+        }
+        input[type="range"].bp-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            background: #ffffff;
+            border: 1px solid #09090b;
+            cursor: pointer;
+        }
+        input[type="range"].bp-slider::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            background: #ffffff;
+            border: 1px solid #09090b;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bp-grid text-bp-text antialiased overflow-x-hidden selection:bg-white/20 selection:text-white">
+
+    <!-- Canlı 12 Sütunlu Izgara Katmanı -->
+    <div id="grid-overlay" aria-hidden="true">
+        <div class="grid-overlay-inner">
+            <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+            <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+            <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+            <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+            <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+            <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+        </div>
+    </div>
+
+    <!-- Üst Navigasyon -->
+    <header class="sticky top-0 z-50 border-b border-bp-line bg-bp-bg/95 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+            <a href="#kapak" class="flex items-center gap-3 shrink-0">
+                <span class="w-6 h-6 border border-white flex items-center justify-center font-mono text-[11px] font-semibold text-white">H</span>
+                <span class="font-mono text-xs tracking-widest text-white uppercase">HELIX</span>
+                <span class="font-mono text-[10px] text-bp-muted hidden sm:inline">// REV-05</span>
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-1 font-mono text-[11px] text-bp-muted">
+                <a href="#vizyon" class="px-2.5 py-1.5 hover:text-white hover:bg-bp-panel transition-colors">Vizyon</a>
+                <a href="#fuzyon" class="px-2.5 py-1.5 hover:text-white hover:bg-bp-panel transition-colors">01 Füzyon</a>
+                <a href="#exoskeleton" class="px-2.5 py-1.5 hover:text-white hover:bg-bp-panel transition-colors">02 ExoSkeleton</a>
+                <a href="#pazar" class="px-2.5 py-1.5 hover:text-white hover:bg-bp-panel transition-colors">03 Pazar</a>
+                <a href="#akilli-urun" class="px-2.5 py-1.5 hover:text-white hover:bg-bp-panel transition-colors">04 Akıllı Ürün</a>
+                <a href="#tasarim" class="px-2.5 py-1.5 hover:text-white hover:bg-bp-panel transition-colors">05 İletişim &amp; Mizanpaj</a>
+                <a href="#ergonomi" class="px-2.5 py-1.5 hover:text-white hover:bg-bp-panel transition-colors">06 Ergonomi</a>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <button id="toggle-grid-btn" type="button" class="px-3 py-1.5 border border-bp-line bg-bp-panel hover:border-white text-white font-mono text-[10px] tracking-wider uppercase transition-colors">
+                    Izgara: Kapalı
+                </button>
+                <button id="mobile-menu-btn" type="button" aria-label="Menü" class="lg:hidden px-2.5 py-1.5 border border-bp-line text-bp-text font-mono text-xs">
+                    MENÜ
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobil Menü -->
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-bp-line bg-bp-bg px-4 py-3 font-mono text-xs space-y-1">
+            <a href="#vizyon" class="block py-1.5 text-bp-muted hover:text-white">İnovasyon Vizyonu</a>
+            <a href="#fuzyon" class="block py-1.5 text-bp-muted hover:text-white">01 — Füzyon Reaktörü</a>
+            <a href="#exoskeleton" class="block py-1.5 text-bp-muted hover:text-white">02 — ExoSkeleton</a>
+            <a href="#pazar" class="block py-1.5 text-bp-muted hover:text-white">03 — Marketlendirme &amp; Satış</a>
+            <a href="#akilli-urun" class="block py-1.5 text-bp-muted hover:text-white">04 — Akıllı Ürün Tasarımı</a>
+            <a href="#tasarim" class="block py-1.5 text-bp-muted hover:text-white">05 — Görsel İletişim &amp; Mizanpaj</a>
+            <a href="#ergonomi" class="block py-1.5 text-bp-muted hover:text-white">06 — Ergonomi &amp; Antropometri</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- 1. KAPAK / ÜST BİLGİ -->
+        <section id="kapak" class="border-b border-bp-line">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20 lg:py-28 grid lg:grid-cols-12 gap-10 items-end">
+                <div class="lg:col-span-8 space-y-6">
+                    <div class="font-mono text-[11px] text-zinc-200 tracking-[0.18em] uppercase border-l-2 border-white pl-3">
+                        AR-GE &amp; İleri Teknoloji Portföyü // REV-05
+                    </div>
+                    <h1 class="text-4xl sm:text-6xl font-semibold tracking-tight text-white leading-[1.05]">
+                        Helix Araştırma Kuruluşu
+                    </h1>
+                    <p class="text-lg sm:text-xl text-bp-muted max-w-2xl leading-relaxed">
+                        Gerçek hayata geçirilmek üzere tasarlanan yeni nesil enerji ve biyomekanik icatlar.
+                    </p>
+                    <div class="pt-4 flex flex-wrap gap-3 font-mono text-xs">
+                        <a href="#fuzyon" class="px-5 py-3 border border-white bg-white text-black font-medium hover:bg-zinc-200 transition-colors">
+                            01_FÜZYON_REAKTÖRÜ
+                        </a>
+                        <a href="#exoskeleton" class="px-5 py-3 border border-bp-line bg-bp-panel text-bp-text hover:border-white transition-colors">
+                            02_EXOSKELETON
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4 border border-bp-line bg-bp-panel p-5 font-mono text-[11px] space-y-3">
+                    <div class="flex justify-between pb-2 border-b border-bp-line text-bp-muted">
+                        <span>DOKÜMAN_KÜNYE</span>
+                        <span class="text-white">REV-05</span>
+                    </div>
+                    <div class="flex justify-between"><span class="text-bp-muted">BÖLÜM_SAYISI</span><span class="text-white">06</span></div>
+                    <div class="flex justify-between"><span class="text-bp-muted">PLAN-A</span><span class="text-zinc-200">Füzyon Reaktörü</span></div>
+                    <div class="flex justify-between"><span class="text-bp-muted">PLAN-B</span><span class="text-zinc-200">ExoSkeleton</span></div>
+                    <div class="flex justify-between"><span class="text-bp-muted">PLAN-C</span><span class="text-zinc-300">Ticarileşme</span></div>
+                    <div class="flex justify-between"><span class="text-bp-muted">ÖLÇEK</span><span class="text-white">1:1 (24px/120px)</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. İNOVASYON VİZYONU -->
+        <section id="vizyon" class="border-b border-bp-line">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20">
+                <div class="mb-10">
+                    <span class="font-mono text-[11px] text-bp-muted tracking-widest uppercase">İnovasyon Vizyonu // Şema 00</span>
+                    <h2 class="text-2xl sm:text-3xl font-semibold text-white mt-2">Üç Temel Odak Alanı</h2>
+                </div>
+
+                <div class="grid md:grid-cols-3 border border-bp-line divide-y md:divide-y-0 md:divide-x divide-bp-line bg-bp-panel">
+                    <div class="p-8 space-y-3">
+                        <span class="font-mono text-xs text-zinc-200">[01]</span>
+                        <h3 class="text-xl font-semibold text-white">Füzyon Reaktörü</h3>
+                        <p class="text-sm text-bp-muted leading-relaxed">Sınırsız ve temiz enerji üretimi.</p>
+                    </div>
+                    <div class="p-8 space-y-3">
+                        <span class="font-mono text-xs text-zinc-200">[02]</span>
+                        <h3 class="text-xl font-semibold text-white">ExoSkeleton</h3>
+                        <p class="text-sm text-bp-muted leading-relaxed">Biyomekanik hareket ve güç desteği.</p>
+                    </div>
+                    <div class="p-8 space-y-3">
+                        <span class="font-mono text-xs text-zinc-300">[03]</span>
+                        <h3 class="text-xl font-semibold text-white">Marketlendirme &amp; Satış</h3>
+                        <p class="text-sm text-bp-muted leading-relaxed">Ticarileşme ve küresel pazara çıkış.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. BÖLÜM 01 — FÜZYON REAKTÖRÜ -->
+        <section id="fuzyon" class="border-b border-bp-line">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20 space-y-14">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-bp-line pb-6">
+                    <div>
+                        <span class="font-mono text-[11px] text-zinc-200 tracking-widest uppercase">Bölüm 01 // Plan-A</span>
+                        <h2 class="text-3xl sm:text-4xl font-semibold text-white mt-2">Füzyon Reaktörü</h2>
+                    </div>
+                    <div class="font-mono text-xs text-bp-muted">DONANIM_KODU: <span class="text-white">CAD-01</span></div>
+                </div>
+
+                <!-- Temel Amaç ve Enerji Dönüşümü -->
+                <div class="grid lg:grid-cols-12 border border-bp-line bg-bp-panel divide-y lg:divide-y-0 lg:divide-x divide-bp-line">
+                    <div class="lg:col-span-4 p-8 flex flex-col justify-center">
+                        <span class="font-mono text-xs text-bp-muted uppercase tracking-widest">Hedef Verim</span>
+                        <div class="font-mono text-5xl sm:text-6xl font-semibold text-white my-2">%100</div>
+                        <p class="text-sm text-bp-text">Sıfır karbonlu sınırsız temiz enerji hedefi.</p>
+                    </div>
+                    <div class="lg:col-span-8 p-8 grid sm:grid-cols-3 gap-6">
+                        <div class="space-y-2">
+                            <div class="font-mono text-[10px] text-zinc-300">01_HEDEF</div>
+                            <h3 class="text-sm font-semibold text-white">Fosil Yakıt Azaltımı</h3>
+                            <p class="text-xs text-bp-muted leading-relaxed">Geleneksel yakıt bağımlılığını ortadan kaldırır.</p>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="font-mono text-[10px] text-zinc-300">02_HEDEF</div>
+                            <h3 class="text-sm font-semibold text-white">Sürekli Güç Üretimi</h3>
+                            <p class="text-xs text-bp-muted leading-relaxed">Kesintisiz ve yüksek kapasiteli enerji sağlar.</p>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="font-mono text-[10px] text-zinc-300">03_HEDEF</div>
+                            <h3 class="text-sm font-semibold text-white">Çekirdek Güneş Sentezi</h3>
+                            <p class="text-xs text-bp-muted leading-relaxed">Reaktör merkezinde yapay yıldız enerjisi oluşturur.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Çalışma Prensibi -->
+                <div>
+                    <h3 class="font-mono text-xs text-bp-muted uppercase tracking-widest mb-4">Çalışma Prensibi — Çekirdekte Güneş Yaratma Süreci</h3>
+                    <div class="grid md:grid-cols-3 border border-bp-line divide-y md:divide-y-0 md:divide-x divide-bp-line bg-bp-panel">
+                        <div class="p-6">
+                            <span class="font-mono text-xs text-zinc-200 block mb-2">01</span>
+                            <h4 class="font-semibold text-white mb-1">Atom Hızlandırma</h4>
+                            <p class="text-xs text-bp-muted leading-relaxed">Hidrojen atomları saniyede milyarlarca hıza ulaşır.</p>
+                        </div>
+                        <div class="p-6">
+                            <span class="font-mono text-xs text-zinc-200 block mb-2">02</span>
+                            <h4 class="font-semibold text-white mb-1">Sub-Zero Lazer Geçişi</h4>
+                            <p class="text-xs text-bp-muted leading-relaxed">Atomlar aşırı düşük sıcaklıktaki lazerlerden geçer.</p>
+                        </div>
+                        <div class="p-6">
+                            <span class="font-mono text-xs text-white block mb-2">03</span>
+                            <h4 class="font-semibold text-white mb-1">Çekirdekte Güneş Oluşumu</h4>
+                            <p class="text-xs text-bp-muted leading-relaxed">Reaktör merkezinde kontrollü füzyon güneşi doğar.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Etkileşimli CAD-01 Şeması -->
+                <div class="grid lg:grid-cols-12 border border-bp-line bg-[#09090b]">
+                    <div class="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-bp-line">
+                        <div class="px-4 py-2.5 border-b border-bp-line bg-bp-panel flex items-center justify-between font-mono text-[10px] text-bp-muted">
+                            <span>DOSYA // resim.jpg</span>
+                            <span class="text-white">DMR 01 • 3D GÖRÜNÜM</span>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col items-center justify-center bg-[#09090b]">
+                            <img
+                                src="resim.jpg"
+                                alt="Füzyon Reaktörü DMR 01 ve PL 3 / PL 6 Kolları"
+                                class="w-full h-auto object-contain border border-bp-line bg-[#09090b] grayscale contrast-125"
+                                onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                            >
+                            <div class="hidden w-full py-16 px-6 border border-dashed border-bp-line text-center font-mono text-xs text-bp-muted space-y-2">
+                                <div class="text-white">GÖRSEL YÜKLENEMEDİ: resim.jpg</div>
+                                <div class="text-[11px]"><code>index.html</code> ile aynı klasöre <code>resim.jpg</code> dosyasını yerleştirin.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 divide-y divide-bp-line flex flex-col">
+                        <div class="p-5 bg-bp-panel font-mono text-xs text-bp-muted flex justify-between">
+                            <span>CAD-01 // ÇEKİRDEK BİLEŞENLERİ</span>
+                            <span>TEKNİK ETİKETLER</span>
+                        </div>
+                        <button type="button" data-part-btn="yakit" class="cad01-btn text-left p-6 border-l-2 border-white bg-bp-panel transition-colors">
+                            <div class="font-mono text-[10px] text-zinc-200 mb-1">01 // DMR 01 ÇEKİRDEK</div>
+                            <div class="font-semibold text-white text-sm mb-1">DMR 01 Merkezi Reaktör Çekirdeği</div>
+                            <p class="text-xs text-bp-muted leading-relaxed">Helyum ve negatif proton füzyon reaksiyonunun kontrol altında yürütüldüğü merkezi küresel çekirdek.</p>
+                        </button>
+                        <button type="button" data-part-btn="helyum" class="cad01-btn text-left p-6 border-l-2 border-transparent hover:bg-bp-panel/60 transition-colors">
+                            <div class="font-mono text-[10px] text-zinc-200 mb-1">02 // ENJEKSİYON &amp; LAZER</div>
+                            <div class="font-semibold text-white text-sm mb-1">PL 3 ve PL 6 Enjeksiyon / Lazer Kolları</div>
+                            <p class="text-xs text-bp-muted leading-relaxed">DMR 01 çekirdeğine farklı açılardan bağlanan yüksek basınçlı enjeksiyon ve odaklama kanalları.</p>
+                        </button>
+                        <button type="button" data-part-btn="sogutma" class="cad01-btn text-left p-6 border-l-2 border-transparent hover:bg-bp-panel/60 transition-colors">
+                            <div class="font-mono text-[10px] text-zinc-300 mb-1">03 // TERMAL KORUMA</div>
+                            <div class="font-semibold text-white text-sm mb-1">Sıvı Hidrojen Acil Soğutma Kanalları</div>
+                            <p class="text-xs text-bp-muted leading-relaxed">Çok açılı yüksek basınçlı kanalları ve çekirdek yüzeyini aşırı ısıya karşı koruyan acil soğutma hattı.</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. BÖLÜM 02 — EXOSKELETON -->
+        <section id="exoskeleton" class="border-b border-bp-line">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20 space-y-14">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-bp-line pb-6">
+                    <div>
+                        <span class="font-mono text-[11px] text-zinc-200 tracking-widest uppercase">Bölüm 02 // Plan-B</span>
+                        <h2 class="text-3xl sm:text-4xl font-semibold text-white mt-2">ExoSkeleton</h2>
+                    </div>
+                    <div class="font-mono text-xs text-bp-muted">DONANIM_KODU: <span class="text-white">CAD-02</span></div>
+                </div>
+
+                <!-- Nöro-Mekanik Hareket Senkronizasyonu -->
+                <div class="grid md:grid-cols-3 border border-bp-line divide-y md:divide-y-0 md:divide-x divide-bp-line bg-bp-panel">
+                    <div class="p-6 space-y-2">
+                        <span class="font-mono text-[10px] text-zinc-200">AŞAMA_01</span>
+                        <h3 class="font-semibold text-white">Hareket Algılama</h3>
+                        <p class="text-xs text-bp-muted leading-relaxed">Sensörler vücut hareketlerini anlık olarak okur.</p>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <span class="font-mono text-[10px] text-zinc-200">AŞAMA_02</span>
+                        <h3 class="font-semibold text-white">Kontrol Ünitesi</h3>
+                        <p class="text-xs text-bp-muted leading-relaxed">İşlemci verileri analiz ederek motor komutları üretir.</p>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <span class="font-mono text-[10px] text-zinc-300">AŞAMA_03</span>
+                        <h3 class="font-semibold text-white">Mekanik Destek</h3>
+                        <p class="text-xs text-bp-muted leading-relaxed">Dış iskelet motorları hareketlere eşlik ederek güç katar.</p>
+                    </div>
+                </div>
+
+                <!-- CAD-02 Teknik Planı (Gerçek Görsel) -->
+                <div class="grid lg:grid-cols-12 border border-bp-line bg-[#09090b]">
+                    <div class="lg:col-span-6 flex flex-col border-b lg:border-b-0 lg:border-r border-bp-line">
+                        <div class="px-4 py-2.5 border-b border-bp-line bg-bp-panel flex items-center justify-between font-mono text-[10px] text-bp-muted">
+                            <span>DOSYA // resim (1).png</span>
+                            <span class="text-white">OMURGA ENTEGRASYONU</span>
+                        </div>
+                        <div class="p-6 flex items-center justify-center bg-[#09090b]">
+                            <img
+                                src="resim (1).png"
+                                alt="ExoSkeleton Omurga Entegrasyonu ve Bağlantı Noktaları"
+                                class="w-full h-auto max-h-[540px] object-contain mx-auto border border-bp-line bg-[#09090b] grayscale contrast-125"
+                                onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                            >
+                            <div class="hidden w-full py-20 px-6 border border-dashed border-bp-line text-center font-mono text-xs text-bp-muted space-y-2">
+                                <div class="text-white">GÖRSEL YÜKLENEMEDİ: resim (1).png</div>
+                                <div class="text-[11px]"><code>index.html</code> ile aynı klasöre <code>resim (1).png</code> dosyasını yerleştirin.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 divide-y divide-bp-line flex flex-col justify-center">
+                        <div class="p-5 bg-bp-panel font-mono text-xs text-bp-muted flex justify-between">
+                            <span>CAD-02 // ANATOMİK BİLEŞENLER</span>
+                            <span>TEKNİK ETİKETLER</span>
+                        </div>
+                        <div class="p-7 border-l-2 border-white space-y-2">
+                            <span class="font-mono text-[10px] text-zinc-200 tracking-widest uppercase">01 // Üst Ok İşareti</span>
+                            <h3 class="text-lg font-semibold text-white">Omurga Entegrasyonu ve Üst Bağlantı</h3>
+                            <p class="text-sm text-bp-muted leading-relaxed">Sırt üst hattından başlayarak boyun-omurga hizasına oturan dış iskelet başlangıç ve sabitleme noktası.</p>
+                        </div>
+                        <div class="p-7 border-l-2 border-zinc-400 space-y-2">
+                            <span class="font-mono text-[10px] text-zinc-300 tracking-widest uppercase">02 // Orta Ok İşareti</span>
+                            <h3 class="text-lg font-semibold text-white">Sandevistan / Dış İskelet Bağlantı Noktaları</h3>
+                            <p class="text-sm text-bp-muted leading-relaxed">Omurga ekseni boyunca sıralanan ışıklı eklem düğümleri ve merkezi hareket senkronizasyon modülü bağlantıları.</p>
+                        </div>
+                        <div class="p-7 border-l-2 border-white space-y-2">
+                            <span class="font-mono text-[10px] text-zinc-200 tracking-widest uppercase">03 // Alt Ok İşareti</span>
+                            <h3 class="text-lg font-semibold text-white">Darbe Emici Katman ve Sabitleyici</h3>
+                            <p class="text-sm text-bp-muted leading-relaxed">Bel hattında yükü dağıtan, yüksek hareket altında dış iskelet omurgasını yerinde tutan alt sabitleyici bölge.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. BÖLÜM 03 — MARKETLENDİRME, SATIŞ VE TANITIM/PAZARLAMA -->
+        <section id="pazar" class="border-b border-bp-line">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20 space-y-12">
+                <div class="border-b border-bp-line pb-6">
+                    <span class="font-mono text-[11px] text-zinc-300 tracking-widest uppercase">Bölüm 03 // Plan-C • Ticarileşme Modeli</span>
+                    <h2 class="text-3xl sm:text-4xl font-semibold text-white mt-2">Marketlendirme, Satış ve Tanıtım Teknikleri</h2>
+                </div>
+
+                <div class="grid md:grid-cols-2 border border-bp-line divide-y md:divide-y-0 md:divide-x divide-bp-line bg-bp-panel">
+                    <div class="p-8 space-y-5">
+                        <div>
+                            <span class="font-mono text-[10px] text-zinc-200 tracking-widest">B2G &amp; ENERJİ ALTYAPISI</span>
+                            <h3 class="text-xl font-semibold text-white mt-1">Füzyon Reaktörü Lisanslama</h3>
+                        </div>
+                        <div class="space-y-3 text-sm">
+                            <div class="p-4 border border-bp-line bg-bp-bg">
+                                <div class="font-semibold text-white mb-1">Ulusal Şebekeler</div>
+                                <div class="text-xs text-bp-muted">Temiz baz yük enerji anlaşmaları.</div>
+                            </div>
+                            <div class="p-4 border border-bp-line bg-bp-bg">
+                                <div class="font-semibold text-white mb-1">Ağır Sanayi</div>
+                                <div class="text-xs text-bp-muted">Yüksek enerji tüketen tesisler için kurulum.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-8 space-y-5">
+                        <div>
+                            <span class="font-mono text-[10px] text-zinc-300 tracking-widest">B2B &amp; MEDİKAL / SAVUNMA</span>
+                            <h3 class="text-xl font-semibold text-white mt-1">ExoSkeleton Donanım Satışı</h3>
+                        </div>
+                        <div class="space-y-3 text-sm">
+                            <div class="p-4 border border-bp-line bg-bp-bg">
+                                <div class="font-semibold text-white mb-1">Rehabilitasyon</div>
+                                <div class="text-xs text-bp-muted">Fizik tedavi ve hareket destek merkezleri.</div>
+                            </div>
+                            <div class="p-4 border border-bp-line bg-bp-bg">
+                                <div class="font-semibold text-white mb-1">Endüstriyel Operasyon</div>
+                                <div class="text-xs text-bp-muted">Yüksek performans ve yük taşıma ekipleri.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tanıtım ve Pazarlama Teknikleri -->
+                <div>
+                    <h3 class="font-mono text-xs text-bp-muted uppercase tracking-widest mb-4">Tanıtım ve Pazarlama Teknikleri</h3>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 border border-bp-line divide-y sm:divide-y-0 sm:divide-x divide-bp-line bg-bp-panel">
+                        <div class="p-5 space-y-2">
+                            <span class="font-mono text-[10px] text-zinc-200">01</span>
+                            <h4 class="font-semibold text-sm text-white">Teknik Dokümantasyon</h4>
+                            <p class="text-xs text-bp-muted leading-relaxed">CAD çizimleri, test verileri ve sade portföy sunumları ile kurumsal güven.</p>
+                        </div>
+                        <div class="p-5 space-y-2">
+                            <span class="font-mono text-[10px] text-zinc-200">02</span>
+                            <h4 class="font-semibold text-sm text-white">Prototip Gösterimleri</h4>
+                            <p class="text-xs text-bp-muted leading-relaxed">Sektör fuarlarında doğrudan test edilebilen ExoSkeleton ve simülasyon üniteleri.</p>
+                        </div>
+                        <div class="p-5 space-y-2">
+                            <span class="font-mono text-[10px] text-zinc-300">03</span>
+                            <h4 class="font-semibold text-sm text-white">Stratejik Ortaklıklar</h4>
+                            <p class="text-xs text-bp-muted leading-relaxed">Enerji idareleri (B2G), hastaneler ve sanayi kuruluşları (B2B) ile pilot kurulumlar.</p>
+                        </div>
+                        <div class="p-5 space-y-2">
+                            <span class="font-mono text-[10px] text-zinc-300">04</span>
+                            <h4 class="font-semibold text-sm text-white">Segment Bazlı İletişim</h4>
+                            <p class="text-xs text-bp-muted leading-relaxed">Karar vericilere maliyet/verim, teknik ekiplere mimari detay odaklı anlatım.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. BÖLÜM 04 — AKILLI ÜRÜN TASARIMI -->
+        <section id="akilli-urun" class="border-b border-bp-line">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20 space-y-10">
+                <div class="border-b border-bp-line pb-6">
+                    <span class="font-mono text-[11px] text-bp-cyan tracking-widest uppercase">Bölüm 04 // Sistem Mimarisi</span>
+                    <h2 class="text-3xl sm:text-4xl font-semibold text-white mt-2">Akıllı Ürün Tasarımı</h2>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 border border-bp-line divide-y sm:divide-y-0 sm:divide-x divide-bp-line bg-bp-panel">
+                    <div class="p-6 space-y-2">
+                        <span class="font-mono text-[10px] text-bp-muted">KATMAN_01</span>
+                        <h3 class="font-semibold text-white text-sm">Sensör Entegrasyonu</h3>
+                        <p class="text-xs text-bp-muted leading-relaxed">Kas sinyali (EMG), termal ve basınç algılayıcılarıyla sürekli veri okuma.</p>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <span class="font-mono text-[10px] text-bp-muted">KATMAN_02</span>
+                        <h3 class="font-semibold text-white text-sm">Gerçek Zamanlı İşleme</h3>
+                        <p class="text-xs text-bp-muted leading-relaxed">Gömülü işlemcide gecikmesiz sinyal filtreleme ve hareket öngörüsü.</p>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <span class="font-mono text-[10px] text-bp-muted">KATMAN_03</span>
+                        <h3 class="font-semibold text-white text-sm">Modüler Donanım</h3>
+                        <p class="text-xs text-bp-muted leading-relaxed">Değiştirilebilir enjeksiyon kartuşları ve tak-çıkar Sandevistan modülü.</p>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <span class="font-mono text-[10px] text-bp-muted">KATMAN_04</span>
+                        <h3 class="font-semibold text-white text-sm">Kullanıcı Odaklı Mimari</h3>
+                        <p class="text-xs text-bp-muted leading-relaxed">Anlaşılır uyarı sistemleri ve kapalı döngü (closed-loop) otomatik dengeleme.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. BÖLÜM 05 — GÖRSEL, GRAFİK, YAYIN İLETİŞİM TASARIMI & MİZANPAJ -->
+        <section id="tasarim" class="border-b border-bp-line">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20 space-y-10">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-bp-line pb-6">
+                    <div>
+                        <span class="font-mono text-[11px] text-zinc-200 tracking-widest uppercase">Bölüm 05 // Tasarım Disiplinleri</span>
+                        <h2 class="text-3xl sm:text-4xl font-semibold text-white mt-2">Görsel, Grafik ve Yayın İletişim Tasarımı &amp; Mizanpaj</h2>
+                    </div>
+                    <button id="toggle-grid-btn-2" type="button" class="px-4 py-2 border border-white bg-bp-panel hover:bg-white hover:text-black text-white font-mono text-[11px] uppercase tracking-wider shrink-0 transition-colors">
+                        12 Sütun Izgarayı Göster
+                    </button>
+                </div>
+
+                <!-- Sekmeli Yapı -->
+                <div class="border border-bp-line bg-bp-panel">
+                    <div class="flex flex-wrap border-b border-bp-line font-mono text-xs">
+                        <button type="button" data-design-tab="gorsel" class="design-tab px-5 py-3 border-r border-bp-line border-b-2 border-b-white text-white bg-[#09090b]">
+                            Görsel İletişim Tasarımı
+                        </button>
+                        <button type="button" data-design-tab="grafik" class="design-tab px-5 py-3 border-r border-bp-line border-b-2 border-b-transparent text-bp-muted hover:text-white">
+                            Grafik İletişim Tasarımı
+                        </button>
+                        <button type="button" data-design-tab="yayin" class="design-tab px-5 py-3 border-r border-bp-line border-b-2 border-b-transparent text-bp-muted hover:text-white">
+                            Yayın Grafiği Tasarımı
+                        </button>
+                        <button type="button" data-design-tab="mizanpaj" class="design-tab px-5 py-3 border-r border-bp-line border-b-2 border-b-transparent text-bp-muted hover:text-white">
+                            Mizanpaj İlkeleri
+                        </button>
+                    </div>
+
+                    <div id="design-content" class="p-8 grid md:grid-cols-12 gap-8 items-start">
+                        <div class="md:col-span-8 space-y-3">
+                            <span id="design-code" class="font-mono text-[10px] text-zinc-200 tracking-widest uppercase">DİSİPLİN // 01</span>
+                            <h3 id="design-title" class="text-2xl font-semibold text-white">Görsel İletişim Tasarımı</h3>
+                            <p id="design-desc" class="text-sm text-bp-muted leading-relaxed">
+                                Karmaşık teknik bilgileri sembol, şema, kontrast hiyerarşisi ve yönlendirme elemanlarıyla hızlı okunur hale getirir. Bu monokrom portföyde saf beyaz standart sistem akışını, açık gri tonları kritik ve termal uyarıları temsil eder.
+                            </p>
+                        </div>
+                        <div class="md:col-span-4 border border-bp-line bg-bp-bg p-5 font-mono text-[11px] space-y-2">
+                            <div class="text-bp-muted border-b border-bp-line pb-2 mb-2">UYGULAMA_ÖRNEĞİ</div>
+                            <div id="design-meta-1" class="flex justify-between"><span class="text-bp-muted">ANA_TON</span><span class="text-white">#FFFFFF</span></div>
+                            <div id="design-meta-2" class="flex justify-between"><span class="text-bp-muted">İKİNCİL_TON</span><span class="text-zinc-300">#A1A1AA</span></div>
+                            <div id="design-meta-3" class="flex justify-between"><span class="text-bp-muted">AMAÇ</span><span class="text-white">Hızlı Algılama</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. BÖLÜM 06 — ERGONOMİ VE ANTROPOMETRİ -->
+        <section id="ergonomi" class="border-b border-bp-line">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20 space-y-12">
+                <div class="border-b border-bp-line pb-6">
+                    <span class="font-mono text-[11px] text-zinc-200 tracking-widest uppercase">Bölüm 06 // İnsan Faktörü</span>
+                    <h2 class="text-3xl sm:text-4xl font-semibold text-white mt-2">Ergonomi ve Antropometri</h2>
+                </div>
+
+                <div class="grid md:grid-cols-3 border border-bp-line divide-y md:divide-y-0 md:divide-x divide-bp-line bg-bp-panel">
+                    <div class="p-6 space-y-2">
+                        <span class="font-mono text-[10px] text-bp-muted">01 // TANIM</span>
+                        <h3 class="font-semibold text-white">Ergonomi Kavramı</h3>
+                        <p class="text-xs text-bp-muted leading-relaxed">İnsan, makine ve çalışma ortamı arasındaki fiziksel ve bilişsel uyumu inceleyen mühendislik disiplinidir.</p>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <span class="font-mono text-[10px] text-bp-muted">02 // ÖNEM</span>
+                        <h3 class="font-semibold text-white">Ürün Tasarımında Ergonomi</h3>
+                        <p class="text-xs text-bp-muted leading-relaxed">ExoSkeleton kullanımında kas yorgunluğunu ve yaralanma riskini azaltır; reaktör kontrol panellerinde hata payını düşürür.</p>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <span class="font-mono text-[10px] text-bp-muted">03 // İLİŞKİ</span>
+                        <h3 class="font-semibold text-white">Ergonomi ve Antropometri</h3>
+                        <p class="text-xs text-bp-muted leading-relaxed">Antropometri insan vücut ölçülerini sayısallaştırır. Ergonomi bu ölçüleri omurga rayı ve kavrama genişliği gibi ürün boyutlarına dönüştürür.</p>
+                    </div>
+                </div>
+
+                <!-- Etkileşimli Antropometrik Uyum Simülatörü -->
+                <div class="border border-bp-line bg-[#09090b] p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-bp-line">
+                        <div>
+                            <span class="font-mono text-[10px] text-zinc-300 uppercase tracking-widest">Simülatör // HLX-FIT</span>
+                            <h3 class="text-lg font-semibold text-white mt-1">ExoSkeleton Omurga Modülü Uyum Hesabı</h3>
+                        </div>
+                        <span class="font-mono text-xs text-bp-muted">Boy aralığı: 150 – 205 cm</span>
+                    </div>
+
+                    <div class="grid lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-5">
+                            <div>
+                                <div class="flex justify-between font-mono text-xs mb-3">
+                                    <label for="height-slider" class="text-bp-muted">KULLANICI BOYU</label>
+                                    <span id="height-val" class="text-white font-semibold">175 cm</span>
+                                </div>
+                                <input id="height-slider" type="range" min="150" max="205" value="175" class="bp-slider">
+                                <div class="flex justify-between font-mono text-[10px] text-bp-muted mt-2">
+                                    <span>150 (P5)</span>
+                                    <span>175 (P50)</span>
+                                    <span>205 (P95)</span>
+                                </div>
+                            </div>
+
+                            <div class="border border-bp-line bg-bp-panel p-4 font-mono text-xs space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-bp-muted">YÜZDELİK DİLİM</span>
+                                    <span id="anthro-percentile" class="text-white">P50 (Standart)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-bp-muted">ÖNERİLEN ŞASİ</span>
+                                    <span id="anthro-frame" class="text-zinc-200">HLX-M (Orta)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 grid sm:grid-cols-3 border border-bp-line divide-y sm:divide-y-0 sm:divide-x divide-bp-line bg-bp-panel font-mono">
+                            <div class="p-5">
+                                <span class="text-[10px] text-bp-muted block mb-1">OMURGA RAYI</span>
+                                <span id="anthro-spine" class="text-2xl font-semibold text-white">51.1 cm</span>
+                                <span class="text-[10px] text-bp-muted block mt-1">C7–L5 açıklığı</span>
+                            </div>
+                            <div class="p-5">
+                                <span class="text-[10px] text-bp-muted block mb-1">KAVRAMA GENİŞLİĞİ</span>
+                                <span id="anthro-grip" class="text-2xl font-semibold text-zinc-200">8.4 cm</span>
+                                <span class="text-[10px] text-bp-muted block mt-1">Tork kolu açıklığı</span>
+                            </div>
+                            <div class="p-5">
+                                <span class="text-[10px] text-bp-muted block mb-1">EKLEM AÇI LİMİTİ</span>
+                                <span id="anthro-angle" class="text-2xl font-semibold text-white">138°</span>
+                                <span class="text-[10px] text-bp-muted block mt-1">Güvenlik sınırı</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 9. ALT BİLGİ (FOOTER) -->
+    <footer class="bg-[#050506]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-bp-line">
+                <div class="space-y-2">
+                    <span class="font-mono text-[10px] text-bp-muted tracking-widest uppercase">Doküman Sonu // Helix Araştırma Kuruluşu</span>
+                    <h2 class="text-2xl font-semibold text-white">İletişim ve Teknik Bilgi</h2>
+                    <p class="text-sm text-bp-muted max-w-xl">
+                        Sorular, teknik dokümantasyon talepleri ve iş birliği görüşmeleri için doğrudan iletişime geçebilirsiniz.
+                    </p>
+                </div>
+                <div class="font-mono text-xs text-bp-muted space-y-1">
+                    <div>E-POSTA: <span class="text-white">iletisim@helix-arge.org</span></div>
+                    <div>REVİZYON: <span class="text-white">REV-05</span></div>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] text-bp-muted">
+                <span>GRID: 24px / 120px • SCALE 1:1</span>
+                <span>© 2026 Helix Araştırma Kuruluşu</span>
+                <button id="scroll-top-btn" type="button" class="text-white hover:text-zinc-300 uppercase">↑ Başa Dön</button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobil menü
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+        // Başa dön
+        document.getElementById('scroll-top-btn').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Canlı 12 sütunlu mizanpaj ızgarası
+        const gridOverlay = document.getElementById('grid-overlay');
+        const gridBtnTop = document.getElementById('toggle-grid-btn');
+        const gridBtnSection = document.getElementById('toggle-grid-btn-2');
+
+        function toggleGrid() {
+            const active = gridOverlay.classList.toggle('active');
+            gridBtnTop.textContent = active ? 'Izgara: Açık' : 'Izgara: Kapalı';
+            gridBtnSection.textContent = active ? '12 Sütun Izgarayı Gizle' : '12 Sütun Izgarayı Göster';
+        }
+        gridBtnTop.addEventListener('click', toggleGrid);
+        gridBtnSection.addEventListener('click', toggleGrid);
+
+        // CAD-01 etkileşimi
+        const cad01Btns = document.querySelectorAll('.cad01-btn');
+
+        function selectCad01(part) {
+            cad01Btns.forEach(btn => {
+                const active = btn.dataset.partBtn === part;
+                btn.classList.toggle('bg-bp-panel', active);
+                btn.classList.toggle('border-white', active && part !== 'sogutma');
+                btn.classList.toggle('border-zinc-400', active && part === 'sogutma');
+                btn.classList.toggle('border-transparent', !active);
+            });
+        }
+        cad01Btns.forEach(b => {
+            b.addEventListener('click', () => selectCad01(b.dataset.partBtn));
+            b.addEventListener('mouseenter', () => selectCad01(b.dataset.partBtn));
+        });
+
+        // Bölüm 05 — Tasarım ve Mizanpaj sekmeleri
+        const designData = {
+            gorsel: {
+                code: 'DİSİPLİN // 01',
+                title: 'Görsel İletişim Tasarımı',
+                desc: 'Karmaşık teknik bilgileri sembol, şema, kontrast hiyerarşisi ve yönlendirme elemanlarıyla hızlı okunur hale getirir. Bu monokrom portföyde saf beyaz standart sistem akışını, açık gri tonları kritik ve termal uyarıları temsil eder.',
+                m1: ['ANA_TON', '#FFFFFF'],
+                m2: ['İKİNCİL_TON', '#A1A1AA'],
+                m3: ['AMAÇ', 'Hızlı Algılama']
+            },
+            grafik: {
+                code: 'DİSİPLİN // 02',
+                title: 'Grafik İletişim Tasarımı',
+                desc: 'Kurumsal kimlik, tipografi eşleşmesi ve teknik etiketleme sistemini kapsar. Başlık ve metinlerde Inter, veri ve kod bloklarında JetBrains Mono kullanılarak okuma disiplini sağlanır.',
+                m1: ['BAŞLIK_FONT', 'Inter'],
+                m2: ['VERİ_FONT', 'JetBrains Mono'],
+                m3: ['KÖŞE_YAPISI', '0px Keskin']
+            },
+            yayin: {
+                code: 'DİSİPLİN // 03',
+                title: 'Yayın Grafiği Tasarımı',
+                desc: 'Teknik raporların, CAD şemalarının ve çok sayfalı AR-GE sunumlarının dijital ve basılı ortamlarda tutarlı görünmesini sağlayan sayfa düzeni ve dokümantasyon standardıdır.',
+                m1: ['FORMAT', 'Web / PDF'],
+                m2: ['REVİZYON', 'REV-05'],
+                m3: ['DÜZEN', 'Modüler']
+            },
+            mizanpaj: {
+                code: 'DİSİPLİN // 04',
+                title: 'Mizanpaj İlkeleri',
+                desc: '12 sütunlu ızgara sistemi, hizalama, denge, boşluk (whitespace) kullanımı ve çizgi (hairline border) ayrımları üzerine kuruludur. Sağ üstteki butonla canlı ızgarayı açıp hizalamaları inceleyebilirsiniz.',
+                m1: ['IZGARA', '12 Sütun'],
+                m2: ['ALT_IZGARA', '24px / 120px'],
+                m3: ['AYRAÇ', '1px Hairline']
+            }
+        };
+
+        const designTabs = document.querySelectorAll('.design-tab');
+        designTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const key = tab.dataset.designTab;
+                const d = designData[key];
+                designTabs.forEach(t => {
+                    const active = t.dataset.designTab === key;
+                    t.classList.toggle('border-b-white', active);
+                    t.classList.toggle('border-b-transparent', !active);
+                    t.classList.toggle('text-white', active);
+                    t.classList.toggle('text-bp-muted', !active);
+                    t.classList.toggle('bg-[#09090b]', active);
+                });
+                document.getElementById('design-code').textContent = d.code;
+                document.getElementById('design-title').textContent = d.title;
+                document.getElementById('design-desc').textContent = d.desc;
+                document.getElementById('design-meta-1').innerHTML = `<span class="text-bp-muted">${d.m1[0]}</span><span class="text-white">${d.m1[1]}</span>`;
+                document.getElementById('design-meta-2').innerHTML = `<span class="text-bp-muted">${d.m2[0]}</span><span class="text-zinc-300">${d.m2[1]}</span>`;
+                document.getElementById('design-meta-3').innerHTML = `<span class="text-bp-muted">${d.m3[0]}</span><span class="text-white">${d.m3[1]}</span>`;
+            });
+        });
+
+        // Antropometrik Uyum Simülatörü
+        const heightSlider = document.getElementById('height-slider');
+        heightSlider.addEventListener('input', (e) => {
+            const h = parseInt(e.target.value, 10);
+            document.getElementById('height-val').textContent = `${h} cm`;
+
+            const spine = (h * 0.292).toFixed(1);
+            const grip = (6.8 + (h - 150) * 0.064).toFixed(1);
+            const angle = Math.round(132 + (h - 150) * 0.24);
+
+            let frame = 'HLX-S (Küçük)';
+            let percentile = 'P5 – P25';
+            if (h >= 165 && h < 185) {
+                frame = 'HLX-M (Orta)';
+                percentile = 'P50 (Standart)';
+            } else if (h >= 185) {
+                frame = 'HLX-L (Büyük)';
+                percentile = 'P75 – P95';
+            }
+
+            document.getElementById('anthro-spine').textContent = `${spine} cm`;
+            document.getElementById('anthro-grip').textContent = `${grip} cm`;
+            document.getElementById('anthro-angle').textContent = `${angle}°`;
+            document.getElementById('anthro-frame').textContent = frame;
+            document.getElementById('anthro-percentile').textContent = percentile;
+        });
+    </script>
+</body>
+</html>
